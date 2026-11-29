@@ -1,4 +1,5 @@
 CC ?= gcc
+DB ?= gdb
 CFLAGS := -Wall -g
 
 SRC_DIR := src/
@@ -22,7 +23,7 @@ ifneq ($(SUFFIX),_win)
 	BIN_NAME := $(BIN_NAME)$(SUFFIX)
 endif
 
-.PHONY: all clean run
+.PHONY: all clean run debug
 
 all: $(BIN_DIR)$(BIN_NAME)
 
@@ -42,3 +43,5 @@ run: all
 	@read args; \
 	$(BIN_DIR)$(BIN_NAME) $$args
 
+debug: all
+	$(DB) $(BIN_DIR)$(BIN_NAME)
