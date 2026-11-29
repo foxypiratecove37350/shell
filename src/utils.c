@@ -7,7 +7,7 @@
 #include "meta_data.h"
 #include "utils.h"
 
-int NO_COLOR = 0;
+bool NO_COLOR = false;
 
 char *read_input() {
     size_t buff_sz = 100;
@@ -99,4 +99,8 @@ const char *find_changelog(const char *version) {
     }
 
     return NULL;
+}
+
+void throw_error(const char *message) {
+    fprintf(stderr, "Error: %s\n", message);
 }

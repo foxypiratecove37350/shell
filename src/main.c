@@ -10,7 +10,7 @@
 
 int main(const int argc, char **argv) {
 	if (argc > 1 && strcmp(argv[1], "--no-color") == 0) {
-		NO_COLOR = 1;
+		NO_COLOR = true;
 	}
 
 	display_welcome_message();
@@ -18,7 +18,7 @@ int main(const int argc, char **argv) {
 	while (1) {
 		char shell_status_str[] = "$";
 		
-		color_print("\033[94m%s\033[0m\033[38;2;255;255;0m%s\033[0m ", getcwd(NULL, 0), shell_status_str);
+		color_print("\033[94m%s\033[39m\033[38;2;255;255;0m%s\033[39m ", getcwd(NULL, 0), shell_status_str);
 
 		const char *input = read_input();
 
@@ -26,7 +26,7 @@ int main(const int argc, char **argv) {
 		const int cmd_argc = parse_args(input, &parsed_input);
 		
 		if (parsed_input == NULL) {
-			fprintf(stderr, "Error: Error while argument parsing\n");
+			throw_error("Error while argument parsing.");
 			continue;
 		}
 
