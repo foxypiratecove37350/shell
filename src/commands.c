@@ -219,14 +219,8 @@ int uname_cmd(const Command *cmd, const int argc, char **argv) {
 int echo(const Command *cmd, const int argc, char **argv) {
 	int i = 1;
 
-	if (argc > 2) {
-		for (i = 1; i < argc - 1; i++) {
-			color_print("%s ", argv[i]);
-		}
-
-		color_print("%s", argv[i]);
-	} else if (argc == 2) {
-		color_print("%s", argv[i]);
+	for (i = 1; i < argc; i++) {
+		color_print("%s ", argv[i]);
 	}
 
     printf("\n");
