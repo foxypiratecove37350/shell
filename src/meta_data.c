@@ -5,7 +5,7 @@
 
 
 const char product_name[12] = "shell";
-const char *version = "1.5";
+const char *version = "1.6";
 const char *author = "foxypiratecove37350";
 
 const char *welcome_messages[] = {
@@ -35,7 +35,9 @@ const char *welcome_messages[] = {
 	"\033[38;2;255;255;0m%s\033[0m... is... BACK!\n",
 
 	"Don't like \033[94mGNU Binutils\033[0m and find them too heavy and bloated for \033[32mLinux\033[0m? "
-	"Try \033[38;2;255;255;0mBinutils++\033[0m!\n"
+	"Try \033[38;2;255;255;0mBinutils++\033[0m!\n",
+
+	"\033[38;2;255;255;0m%s\033[0m... is... \033[91mBACK\033[0m... \033[90magain\033[0m. . .\n"
 };
 const int welcome_messages_num = sizeof(welcome_messages) / sizeof(char *);
 
