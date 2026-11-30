@@ -260,31 +260,28 @@ int exit_cmd(const Command *cmd, const int argc, char **argv) {
     exit(exit_code);
 }
 
-int exec_extern_executable(const char *name, const int argc, char **argv) {
+int exec_extern_executable(const int argc, char **argv) {
+	const char *name = argv[0];
 	char *error_label = malloc(sizeof("Error: ") + sizeof(name));
-	char **new_argv = realloc(argv,sizeof(char *) * (argc + 1));
 
-	if (error_label == NULL || new_argv == NULL) {
-		fprintf(stderr, "Error: Unable to allocate memory\n");
-		free(new_argv);
+	if (error_label == NULL) {
+		throw_error("Unable to allocate memory.");
 		return 1;
 	}
 
 	sprintf(error_label, "Error: %s", name);
 
-	new_argv[argc] = NULL;
 	const pid_t pid = fork();
 
 	if (pid == 0) {
-		execv(name, (char * const *)new_argv);
+		execvp(name, (char * const *)argv);
 		perror(error_label);
 		free(error_label);
-		free(new_argv);
 		exit(1);
 	}
 
 	if (pid < 1) {
-		fprintf(stderr, "Error: Unable to create subprocess\n");
+		throw_error("Unable to create subprocess.");
 		free(error_label);
 		return 1;
 	}

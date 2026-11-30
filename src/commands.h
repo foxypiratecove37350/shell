@@ -23,7 +23,7 @@ int uname_cmd(const Command *cmd, int argc, char **argv);
 
 extern Command command_list[];
 
-int exec_extern_executable(const char *name, int argc, char **argv);
+int exec_extern_executable(int argc, char **argv);
 
 
 #endif

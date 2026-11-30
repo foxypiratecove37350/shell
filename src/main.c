@@ -37,7 +37,7 @@ int main(const int argc, char **argv) {
 		const Command *cmd = getCommand(&command_list, parsed_input[0]);
 
 		if (cmd == NULL) {
-			exec_extern_executable(parsed_input[0], cmd_argc, parsed_input);
+			exec_extern_executable(cmd_argc, parsed_input);
 		} else if (cmd == (void*) -1) {
 			continue;
 		} else {
