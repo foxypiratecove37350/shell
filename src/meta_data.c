@@ -43,6 +43,16 @@ const int welcome_messages_num = sizeof(welcome_messages) / sizeof(char *);
 
 
 const char *changelogs[] = {
+	"v1.6:\n\n"
+	"Added:\n"
+	"- The \"shell... is... BACK... again. . .\" welcome message\n\n"
+	"Changed:\n"
+	"- Reworked the command parsing\n"
+	"- Simplified and refactored multiple commands\n\n"
+	"Fixed:\n"
+	"- The display of the C standard used inside `info`\n"
+	"- External executables\n\n",
+
 	"v1.5:\n\n"
 	"Added:\n"
 	"- The `changelog` command\n"
