@@ -2,124 +2,138 @@
 #include <stdlib.h>
 #include <string.h>
 
-int parse_args(const char *input, char ***parsed_args) {
-    char *input_cpy = malloc(strlen(input) + 1);
-    strcpy(input_cpy, input);
+#include "utils.h"
 
-    char *newline = strchr(input_cpy, '\n');
-    if (newline != NULL) {
-        *newline = '\0';
+
+int parse_args(const char *input, char ***parsed_args) {
+    int argc = 0;
+    *parsed_args = malloc(sizeof(char*));
+
+    if (*parsed_args == NULL) {
+        throw_error("Impossible to allocate memory for the list of arguments.");
+        *parsed_args = ((void*)-1);
+        return 0;
     }
 
-    strcat(input_cpy, " ");
+    (*parsed_args)[argc] = malloc(sizeof(char));
+
+    if ((*parsed_args)[argc] == NULL) {
+        throw_error("Impossible to allocate memory for each argument.");
+        *parsed_args = ((void*)-1);
+        return 0;
+    }
+
+    int len = 0;
 
     int i = 0;
     char quoted = '\0';
-    int arg_count = 2;
-    *parsed_args = malloc(sizeof(char *) * arg_count);
-    (*parsed_args)[i] = malloc(sizeof(char) * 10);
-    (*parsed_args)[i][0] = '\0';
 
-    int arg_idx = 0;
+    for (char c = *input; c != '\0'; c = input[++i]) {
+        if (c == ' ' && !quoted) {
+            if (len == 0) continue;
+            (*parsed_args)[argc][len] = '\0';
+            len = 0;
+            *parsed_args = realloc(*parsed_args, sizeof(char*) * (++argc + 1));
 
-    for (int j = 0; input_cpy[j] != '\0'; j++) {
-        if (input_cpy[j] == ' ' && input_cpy[j - 1] != ' ' && quoted == '\0') {
-            (*parsed_args)[i][arg_idx] = '\0';
-            i++;
-            if (i >= arg_count) {
-                arg_count *= 2;
-                *parsed_args = realloc(*parsed_args, sizeof(char *) * arg_count);
-            }
-            (*parsed_args)[i] = malloc(sizeof(char) * 10);
-            (*parsed_args)[i][0] = '\0';
-            arg_idx = 0;
-        } else if (input_cpy[j] == '"' || input_cpy[j] == '\'') {
-            if (quoted == input_cpy[j] && input_cpy[j - 1] != '\\') {
-                quoted = '\0';
-            } else if (quoted == '\0') {
-                quoted = input_cpy[j];
-            } else {
-                if (arg_idx >= 10) {
-                    (*parsed_args)[i] = realloc((*parsed_args)[i], strlen((*parsed_args)[i]) * 2 + 1);
-                }
-                (*parsed_args)[i][arg_idx] = input_cpy[j];
-                arg_idx++;
-            }
-        } else if (
-            (input_cpy[j + 1] == '\\' ||
-             input_cpy[j + 1] == 'a' ||
-             input_cpy[j + 1] == 'b' ||
-             input_cpy[j + 1] == 'f' ||
-             input_cpy[j + 1] == 'n' ||
-             input_cpy[j + 1] == 'r' ||
-             input_cpy[j + 1] == 't' ||
-             input_cpy[j + 1] == 'v' ||
-             input_cpy[j + 1] == 'e' ||
-             input_cpy[j + 1] == '?' ||
-             input_cpy[j + 1] == '0') &&
-            input_cpy[j] == '\\'
-        ) {
-            if (arg_idx >= 10) {
-                (*parsed_args)[i] = realloc((*parsed_args)[i], strlen((*parsed_args)[i]) * 2 + 1);
+            if (*parsed_args == NULL) {
+                throw_error("Impossible to allocate memory for a new argument.");
+                *parsed_args = ((void*)-1);
+                return 0;
             }
 
-            char chr;
-            switch (input_cpy[j + 1]) {
+            (*parsed_args)[argc] = malloc(sizeof(char));
+
+            if ((*parsed_args)[argc] == NULL) {
+                throw_error("Impossible to allocate memory for a new argument.");
+                *parsed_args = ((void*)-1);
+                return 0;
+            }
+
+            while ((c = input[++i]) == ' ') {}
+        }
+
+        if ((c == '"' || c == '\'') && (!quoted || quoted == c)) {
+            quoted = quoted ? '\0' : c;
+            continue;
+        }
+
+        if (c == '\\') {
+            c = input[++i];
+
+            switch (c) {
                 case '\\':
-                    chr = '\\';
+                    c = '\\';
                     break;
                 case 'a':
-                    chr = '\a';
+                    c = '\a';
                     break;
                 case 'b':
-                    chr = '\b';
+                    c = '\b';
                     break;
                 case 'f':
-                    chr = '\f';
+                    c = '\f';
                     break;
                 case 'n':
-                    chr = '\n';
+                    c = '\n';
                     break;
                 case 'r':
-                    chr = '\r';
+                    c = '\r';
                     break;
                 case 't':
-                    chr = '\t';
+                    c = '\t';
                     break;
                 case 'v':
-                    chr = '\v';
+                    c = '\v';
+                    break;
                 case 'e':
-                    chr = '\e';
+                    c = '\033';
                     break;
                 case '?':
-                    chr = '\?';
+                    c = '\?';
                     break;
-                case '0':
-                    chr = '\0';
+                case ' ':
+                    c = ' ';
                     break;
+                case '\0':
+                    throw_error("Extra \"\\\" at end of line.");
+                    *parsed_args = ((void*)-1);
+                    return 0;
+                default:
+                    const char fmt[] = "Invalid escape sequence \"\\%c\".";
+                    char msg[sizeof(fmt)];
+                    sprintf(msg, fmt, c);
+                    throw_error(msg);
+                    *parsed_args = ((void*)-1);
+                    return 0;
             }
+        }
 
-            (*parsed_args)[i][arg_idx] = chr;
-            arg_idx++;
-            j++;
-        } else {
-            if (arg_idx >= 10) {
-                (*parsed_args)[i] = realloc((*parsed_args)[i], strlen((*parsed_args)[i]) * 2 + 1);
-            }
-            (*parsed_args)[i][arg_idx] = input_cpy[j];
-            arg_idx++;
+        (*parsed_args)[argc][len] = c;
+        (*parsed_args)[argc] = realloc((*parsed_args)[argc], sizeof(char) * (++len + 1));
+
+        if ((*parsed_args)[argc] == NULL) {
+            throw_error("Impossible to allocate memory for a new character in the argument.");
+            *parsed_args = ((void*)-1);
+            return 0;
         }
     }
 
-    (*parsed_args)[i][arg_idx] = '\0';
-    (*parsed_args)[i + 1] = NULL;
+    (*parsed_args)[argc][len] = '\0';
+    *parsed_args = realloc(*parsed_args, sizeof(char*) * (++argc + 1));
 
-    free(input_cpy);
-
-    if (quoted != '\0') {
-        fprintf(stderr, "Error: Never closed quotes in the command\n");
+    if (*parsed_args == NULL) {
+        throw_error("Impossible to allocate memory for each argument.");
         *parsed_args = ((void*)-1);
+        return 0;
     }
 
-    return i;
+    (*parsed_args)[argc] = NULL;
+
+    if (quoted) {
+        throw_error("Never closed quotes in the command");
+        *parsed_args = ((void*)-1);
+        return 0;
+    }
+
+    return argc;
 }
