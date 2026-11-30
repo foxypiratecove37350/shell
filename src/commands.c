@@ -65,14 +65,14 @@ int info(const Command *cmd, const int argc, char **argv) {
 	if (argc == 2 && strcmp(argv[1], "-d") == 0) {
 		char c_standard[4];
 		c_standard[3] = '\0';
+		c_standard[0] = 'C';
+
 		#ifdef __STDC_VERSION__
-			c_standard[0] = 'C';
-			c_standard[1] = (__STDC_VERSION__ / 10) % 10 + '0';
+			c_standard[1] = (__STDC_VERSION__ / 1000) % 10 + '0';
 			c_standard[2] = (__STDC_VERSION__ / 100) % 10 + '0';
 		#else
-			c_standard[0] = 'U';
-			c_standard[1] = 'n';
-			c_standard[2] = 'k'; 
+			c_standard[1] = '9';
+			c_standard[2] = '0';
 		#endif
 
         color_print("\033[38;2;255;255;0m%s\033[0m \033[32mv%s\033[0m\n"
