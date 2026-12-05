@@ -10,29 +10,24 @@
 bool NO_COLOR = false;
 
 char *read_input() {
-    size_t buff_sz = 100;
+    size_t len = 1;
+    char *input = malloc(sizeof(char));
 
-    char *input = malloc(buff_sz);
     if (input == NULL) {
-        perror("Unable to allocate buffer");
+        throw_error("Impossible to allocate memory for input.");
         exit(EXIT_FAILURE);
     }
 
     size_t position = 0;
     int c;
+
     while ((c = getchar()) != '\n' && c != EOF) {
         input[position++] = c;
+        input = realloc(input, sizeof(char) * (++len));
 
-        if (position >= buff_sz) {
-            buff_sz *= 2;
-            char *orig_input = input;
-            input = realloc(input, buff_sz);
-
-            if (input == NULL) {
-                perror("Unable to reallocate buffer");
-                free(orig_input);
-                exit(EXIT_FAILURE);
-            }
+        if (input == NULL) {
+            throw_error("Impossible to allocate memory for input.");
+            exit(EXIT_FAILURE);
         }
     }
 
