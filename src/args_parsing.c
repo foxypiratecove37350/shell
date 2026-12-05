@@ -98,13 +98,14 @@ int parse_args(const char *input, char ***parsed_args) {
                     throw_error("Extra \"\\\" at end of line.");
                     *parsed_args = ((void*)-1);
                     return 0;
-                default:
+                default: {
                     const char fmt[] = "Invalid escape sequence \"\\%c\".";
                     char msg[sizeof(fmt)];
                     sprintf(msg, fmt, c);
                     throw_error(msg);
                     *parsed_args = ((void*)-1);
                     return 0;
+                }
             }
         }
 
